@@ -2,7 +2,7 @@
 
 문서 기반 RAG QA 챗봇. Colab에서 개발·실행.
 
-**최종 수정:** 2026-07-10
+**최종 수정:** 2026-07-23
 
 ---
 
@@ -12,15 +12,13 @@
 [사전 작업 — 문서 인덱싱]
   PDF / DOCX 업로드
     → 파싱 (본문 + 표)
-    → 청킹 (슬라이딩 윈도우)
-    → 임베딩 (sentence-transformers)
-    → ChromaDB 저장
+    → 청킹 → 임베딩 → ChromaDB (벡터)
+    → 장·조·개념 추출 → Neo4j (그래프)
 
-[대화 — RAG 답변]
+[대화 — Hybrid RAG]
   사용자 질문
-    → 쿼리 임베딩
-    → ChromaDB 유사도 검색 (Top-K)
-    → Window Sizing (인접 청크 확장)
+    → ChromaDB Vector Search + Window Sizing
+    → Neo4j Graph Search (조항·개념 관계)
     → Ollama (Qwen2.5-7B) 답변 생성
 ```
 
@@ -32,6 +30,7 @@
 |------|-----------|
 | 문서 파싱 | PyMuPDF (PDF), python-docx (DOCX) |
 | 벡터 DB | ChromaDB (로컬 persistent) |
+| 그래프 DB | Neo4j AuraDB |
 | 임베딩 | paraphrase-multilingual-MiniLM-L12-v2 |
 | LLM | Ollama + Qwen2.5-7B-Instruct (`qwen2.5:7b`) |
 | 실행 환경 | Google Colab (GPU) |
@@ -50,6 +49,8 @@
 ## 실행 순서 (Colab)
 
 1. GPU 런타임 선택
-2. 패키지 설치 → Ollama 설치 및 `qwen2.5:7b` pull
-3. PDF/DOCX 업로드 → `index_documents()` 실행
-4. `RAGChatbot.ask()` 또는 `chat_loop()` 로 질의
+2. [Neo4j AuraDB Free](https://neo4j.com/cloud/aura-free/) 인스턴스 생성
+3. Colab Secrets: `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`
+4. 패키지 설치 → Ollama `qwen2.5:7b` pull
+5. `index_documents()` → ChromaDB + Neo4j 동시 적재
+6. `RAGChatbot.ask()` 또는 `chat_loop()` 로 질의
